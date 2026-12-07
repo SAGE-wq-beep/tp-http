@@ -20,7 +20,20 @@ Résultats observés :
 - Temps mesuré : 20,98 ms
 
 La méthode GET transmet les paramètres dans l'URL.
+**Tableau 1 — Observation de la requête GET**
 
+| Élément à relever | Valeur observée |
+|---|---|
+| Méthode | GET |
+| URL complète | http://localhost/tp-http/formulaire.php?nom=Salif |
+| Code de statut | 200 OK |
+| Version HTTP | HTTP/1.1 |
+| Host | Non relevé |
+| User-Agent | Non relevé |
+| Content-Type (réponse) | Non relevé |
+| Content-Length | Non relevé |
+| Server | Non relevé |
+| Durée totale | 20,98 ms |
 ### 2.2. Requête POST
 
 Nous avons ensuite utilisé le formulaire POST.
@@ -133,7 +146,27 @@ Le filtre d'affichage utilisé était :
 
 Cette capture permet d'observer les échanges du protocole TLS. Contrairement au HTTP non chiffré, le contenu des communications HTTPS est protégé par chiffrement.
 
-## 4. Établissement d'une connexion TCP
+### 3.X. Observation des couches dans Wireshark
+
+| Couche | Ligne dans Wireshark | Information relevée |
+|---|---|---|
+| Accès réseau | Null/Loopback ou Ethernet II | Interface Loopback |
+| Internet | Internet Protocol (IPv4 ou IPv6) | IPv6 — Source : ::1 ; Destination : ::1 |
+| Transport | Transmission Control Protocol (TCP) | Port source et port destination : TCP — Port source : 50218 ; Port destination : 80 |
+| Application | Hypertext Transfer Protocol (HTTP) | Méthode, chemin et en-têtes HTTP : HTTP — Méthode : GET ; Chemin : /tp-http/formulaire.php ; Version : HTTP/1.1 |
+
+### 3.X. Établissement de la connexion TCP
+
+Client (port 50218)                 Serveur (port 80)
+        |                                  |
+        |------------- SYN -------------->|
+        |<------------ SYN, ACK -----------|
+        |------------- ACK -------------->|
+        |                                  |
+        |          Connexion établie       |
+
+        ![Capture du flux TCP dans Wireshark](capture-flux-tcp.png)
+. Établissement d'une connexion TCP
 
 L'établissement d'une connexion TCP repose sur une procédure appelée *Three-Way Handshake*.
 
@@ -165,6 +198,8 @@ POST n'est pas automatiquement sécurisé : sans HTTPS, les données peuvent êt
 
 La méthode HEAD permet de demander les en-têtes d'une ressource sans télécharger son corps. Elle permet notamment de vérifier les informations d'une ressource sans récupérer son contenu complet.
 
+Le test réalisé avec la commande `curl.exe -I http://localhost/tp-http/formulaire.php` a renvoyé le statut `HTTP/1.1 200 OK`. Seuls les en-têtes HTTP ont été affichés, sans le corps HTML de la page.
+
 ### 5.5. Quels sont les trois paquets du TCP Three-Way Handshake ?
 
 Les trois paquets sont :
@@ -172,11 +207,21 @@ Les trois paquets sont :
 - SYN-ACK
 - ACK
 
+Le rôle de chaque paquet est le suivant :
+
+- SYN : le client demande l'établissement d'une connexion.
+- SYN-ACK : le serveur accepte la demande et répond au client.
+- ACK : le client confirme la réception de la réponse du serveur.
+
+Ces trois échanges permettent d'établir la connexion TCP avant le transfert des données.
+
 ### 5.6. Quelles informations restent visibles avec HTTPS ?
 
 Même avec HTTPS, certaines informations réseau restent observables, notamment les adresses IP, les ports et certaines métadonnées TLS.
 
 En revanche, le contenu HTTP transmis est chiffré et ne peut normalement pas être lu directement dans une capture réseau ordinaire.
+
+Dans notre capture TLS, le message Client Hello peut également révéler le nom du serveur grâce au champ SNI (Server Name Indication), ainsi que certaines informations sur la négociation TLS. En revanche, les données Application Data restent chiffrées.
 
 ## 6. Conclusion
 
