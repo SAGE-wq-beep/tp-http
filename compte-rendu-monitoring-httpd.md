@@ -27,12 +27,11 @@ La méthode GET transmet les paramètres dans l'URL.
 | Méthode | GET |
 | URL complète | http://localhost/tp-http/formulaire.php?nom=Salif |
 | Code de statut | 200 OK |
-| Version HTTP | HTTP/1.1 |
-| Host | Non relevé |
-| User-Agent | Non relevé |
-| Content-Type (réponse) | Non relevé |
-| Content-Length | Non relevé |
-| Server | Non relevé |
+| Host | localhost |
+| User-Agent | Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 |
+| Content-Type (réponse) | text/html; charset=UTF-8 |
+| Content-Length | 438 |
+| Server | Apache/2.4.65 (Win64) OpenSSL/3.5.1 PHP/8.5.12 |
 | Durée totale | 20,98 ms |
 ### 2.2. Requête POST
 
@@ -146,7 +145,7 @@ Le filtre d'affichage utilisé était :
 
 Cette capture permet d'observer les échanges du protocole TLS. Contrairement au HTTP non chiffré, le contenu des communications HTTPS est protégé par chiffrement.
 
-### 3.X. Observation des couches dans Wireshark
+### 3.5. Observation des couches dans Wireshark
 
 | Couche | Ligne dans Wireshark | Information relevée |
 |---|---|---|
@@ -155,7 +154,7 @@ Cette capture permet d'observer les échanges du protocole TLS. Contrairement au
 | Transport | Transmission Control Protocol (TCP) | Port source et port destination : TCP — Port source : 50218 ; Port destination : 80 |
 | Application | Hypertext Transfer Protocol (HTTP) | Méthode, chemin et en-têtes HTTP : HTTP — Méthode : GET ; Chemin : /tp-http/formulaire.php ; Version : HTTP/1.1 |
 
-### 3.X. Établissement de la connexion TCP
+### 3.6. Établissement de la connexion TCPs
 
 Client (port 50218)                 Serveur (port 80)
         |                                  |
@@ -221,7 +220,7 @@ Même avec HTTPS, certaines informations réseau restent observables, notamment 
 
 En revanche, le contenu HTTP transmis est chiffré et ne peut normalement pas être lu directement dans une capture réseau ordinaire.
 
-Dans notre capture TLS, le message Client Hello peut également révéler le nom du serveur grâce au champ SNI (Server Name Indication), ainsi que certaines informations sur la négociation TLS. En revanche, les données Application Data restent chiffrées.
+Lors de l'établissement d'une connexion TLS, le message Client Hello peut révéler le nom du serveur grâce au champ SNI (Server Name Indication), ainsi que certaines informations sur la négociation TLS. Les données Application Data restent chiffrées.
 
 ## 6. Conclusion
 
